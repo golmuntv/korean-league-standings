@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "Korean Professional League Standings: snapshot 2026-11-26"
+authors:
+  - family-names: Choi
+    given-names: Gwangsu
+    affiliation: GOLMUN TV
+doi: 10.5281/zenodo.24557150
+date-released: 2026-11-26
+license: CC-BY-4.0
+url: "https://thesportswave.net/developers"
+repository-code: "https://github.com/golmuntv/korean-league-standings"
+keywords:
+  - sports
+  - standings
+  - KBO
+  - K League
+  - KBL
+  - WKBL
+  - V-League
+  - South Korea
