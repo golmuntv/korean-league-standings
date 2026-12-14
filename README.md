@@ -12,10 +12,11 @@ Open standings data for seven South Korean professional sports leagues, with Eng
 | V-League Men | Volleyball | `vleague-men` |
 | V-League Women | Volleyball | `vleague-women` |
 
-This repository has two parts:
+This repository has three parts:
 
 - **`data/`**: a CSV and JSON snapshot taken on 26 November 2026, licensed CC BY 4.0 and archived on Zenodo with a DOI ([10.5281/zenodo.24557150](https://doi.org/10.5281/zenodo.24557150)).
 - **`examples/`**: short Python and R scripts for the free JSON API, which serves the current tables (no key, no sign-up, CORS enabled).
+- **`openapi.json`**: an OpenAPI 3.0 description of the API, for Postman, Swagger UI and client generators. The API serves the same file at https://thesportswave.net/api/public/v1/openapi.json.
 
 ## Quick start
 
@@ -46,6 +47,8 @@ df[df.league == "kbo"][["rank", "team", "won", "lost", "win_pct"]]
 ```
 
 Full API documentation: https://thesportswave.net/developers
+
+OpenAPI description: [`openapi.json`](openapi.json)
 
 ## Snapshot (`data/`)
 
