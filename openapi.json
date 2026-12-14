@@ -1,0 +1,660 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "GOLMUN TV Korean League Standings API",
+  "version": "1.0.0",
+  "description": "Current standings for the Korean professional leagues: KBO League (baseball), K League 1 and K League 2 (football), KBL and WKBL (basketball), and the V-League men's and women's divisions (volleyball).\n\nRead-only JSON over HTTPS. No API key and no sign-up. CORS is enabled for every origin. Team names come in English and Korean, times are UTC, and every table carries a link to the league's official standings page.\n\nTables refresh about every 30 minutes during the season and responses may be cached for 10 minutes. The limit is 600 requests per minute per IP address.\n\nThe data is free to use, commercially or not, with a visible link to the GOLMUN TV standings page given in `attribution_url`. Reselling the feed or re-serving it as your own API is not allowed.",
+  "contact": {
+   "name": "GOLMUN TV",
+   "url": "https://thesportswave.net/developers",
+   "email": "contact@thesportswave.net"
+  },
+  "license": {
+   "name": "Free with attribution",
+   "url": "https://thesportswave.net/developers#license"
+  }
+ },
+ "externalDocs": {
+  "description": "Documentation and code examples",
+  "url": "https://thesportswave.net/developers"
+ },
+ "servers": [
+  {
+   "url": "https://thesportswave.net"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Standings",
+   "description": "League tables for the seven Korean leagues."
+  }
+ ],
+ "paths": {
+  "/api/public/v1/standings": {
+   "get": {
+    "tags": [
+     "Standings"
+    ],
+    "operationId": "listLeagues",
+    "summary": "List the leagues",
+    "description": "Every league with its season, the time of its last update and the address of its full table. Tables themselves are not included here.",
+    "responses": {
+     "200": {
+      "description": "The league index.",
+      "headers": {
+       "Cache-Control": {
+        "description": "Responses are public and may be cached for 10 minutes.",
+        "schema": {
+         "type": "string",
+         "example": "public, max-age=600, s-maxage=600, stale-while-revalidate=600"
+        }
+       },
+       "Access-Control-Allow-Origin": {
+        "description": "Always `*`: the API can be called from any web page.",
+        "schema": {
+         "type": "string",
+         "example": "*"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeagueIndex"
+        },
+        "example": {
+         "name": "GOLMUN TV public standings API",
+         "version": "v1",
+         "docs": "https://thesportswave.net/developers",
+         "license": "Free; attribution with a link to the GOLMUN TV standings page (attribution_url) required. No resale.",
+         "leagues": [
+          {
+           "league": "kbo",
+           "name": "KBO League",
+           "name_ko": "KBO 리그",
+           "sport": "baseball",
+           "season": "2026",
+           "updated_at": "2026-12-14T05:50:55Z",
+           "source_url": "https://www.koreabaseball.com/Record/TeamRank/TeamRankDaily.aspx",
+           "attribution_url": "https://thesportswave.net/kbo-standings",
+           "attribution_text": "Data: GOLMUN TV",
+           "attribution": {
+            "name": "GOLMUN TV",
+            "text": "Data: GOLMUN TV",
+            "url": "https://thesportswave.net/kbo-standings",
+            "license": "Free; attribution with a link to the GOLMUN TV standings page (attribution_url) required. No resale.",
+            "docs": "https://thesportswave.net/developers"
+           },
+           "url": "https://thesportswave.net/api/public/v1/standings/kbo",
+           "tables": null
+          }
+         ]
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "More than 600 requests in one minute from one IP address. The body is empty; wait a minute and retry."
+     }
+    }
+   }
+  },
+  "/api/public/v1/standings/{league}": {
+   "get": {
+    "tags": [
+     "Standings"
+    ],
+    "operationId": "getLeagueStandings",
+    "summary": "Get one league's standings",
+    "description": "The current table or tables of one league. K League 1 returns up to three tables once the season splits: Final A, Final B and the regular season.",
+    "parameters": [
+     {
+      "name": "league",
+      "in": "path",
+      "required": true,
+      "description": "League slug. Case-insensitive.",
+      "schema": {
+       "$ref": "#/components/schemas/LeagueSlug"
+      },
+      "example": "kbo"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The league's standings.",
+      "headers": {
+       "Cache-Control": {
+        "description": "Responses are public and may be cached for 10 minutes.",
+        "schema": {
+         "type": "string",
+         "example": "public, max-age=600, s-maxage=600, stale-while-revalidate=600"
+        }
+       },
+       "Access-Control-Allow-Origin": {
+        "description": "Always `*`: the API can be called from any web page.",
+        "schema": {
+         "type": "string",
+         "example": "*"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeagueStandings"
+        },
+        "examples": {
+         "baseball": {
+          "summary": "KBO League (first two rows)",
+          "value": {
+           "league": "kbo",
+           "name": "KBO League",
+           "name_ko": "KBO 리그",
+           "sport": "baseball",
+           "season": "2026",
+           "updated_at": "2026-12-14T05:50:55Z",
+           "source_url": "https://www.koreabaseball.com/Record/TeamRank/TeamRankDaily.aspx",
+           "attribution_url": "https://thesportswave.net/kbo-standings",
+           "attribution_text": "Data: GOLMUN TV",
+           "attribution": {
+            "name": "GOLMUN TV",
+            "text": "Data: GOLMUN TV",
+            "url": "https://thesportswave.net/kbo-standings",
+            "license": "Free; attribution with a link to the GOLMUN TV standings page (attribution_url) required. No resale.",
+            "docs": "https://thesportswave.net/developers"
+           },
+           "url": "https://thesportswave.net/api/public/v1/standings/kbo",
+           "tables": [
+            {
+             "stage": "Regular season",
+             "teams": 10,
+             "rows": [
+              {
+               "rank": 1,
+               "team": "KT Wiz",
+               "team_ko": "KT 위즈",
+               "played": 144,
+               "won": 90,
+               "drawn": null,
+               "ties": 5,
+               "lost": 49,
+               "goals_for": null,
+               "goals_against": null,
+               "goal_difference": null,
+               "points": null,
+               "win_pct": "0.647"
+              },
+              {
+               "rank": 2,
+               "team": "Samsung Lions",
+               "team_ko": "삼성 라이온즈",
+               "played": 144,
+               "won": 83,
+               "drawn": null,
+               "ties": 3,
+               "lost": 58,
+               "goals_for": null,
+               "goals_against": null,
+               "goal_difference": null,
+               "points": null,
+               "win_pct": "0.589"
+              }
+             ]
+            }
+           ]
+          }
+         },
+         "football": {
+          "summary": "K League 1 (first row of Final A)",
+          "value": {
+           "league": "kleague1",
+           "name": "K League 1",
+           "name_ko": "K리그1",
+           "sport": "football",
+           "season": "2026",
+           "updated_at": "2026-12-14T05:50:54Z",
+           "source_url": "https://www.kleague.com/record/team.do",
+           "attribution_url": "https://thesportswave.net/k-league-standings",
+           "attribution_text": "Data: GOLMUN TV",
+           "attribution": {
+            "name": "GOLMUN TV",
+            "text": "Data: GOLMUN TV",
+            "url": "https://thesportswave.net/k-league-standings",
+            "license": "Free; attribution with a link to the GOLMUN TV standings page (attribution_url) required. No resale.",
+            "docs": "https://thesportswave.net/developers"
+           },
+           "url": "https://thesportswave.net/api/public/v1/standings/kleague1",
+           "tables": [
+            {
+             "stage": "Final A (top six)",
+             "teams": 6,
+             "rows": [
+              {
+               "rank": 1,
+               "team": "FC Seoul",
+               "team_ko": "FC 서울",
+               "played": 38,
+               "won": 22,
+               "drawn": 8,
+               "ties": null,
+               "lost": 8,
+               "goals_for": 68,
+               "goals_against": 34,
+               "goal_difference": 34,
+               "points": 74,
+               "win_pct": null
+              }
+             ]
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No league has this slug. The body lists the valid slugs.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        },
+        "example": {
+         "error": "unknown league",
+         "leagues": [
+          "kbo",
+          "kleague1",
+          "kleague2",
+          "kbl",
+          "wkbl",
+          "vleague-men",
+          "vleague-women"
+         ]
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "More than 600 requests in one minute from one IP address. The body is empty; wait a minute and retry."
+     },
+     "503": {
+      "description": "The league exists but no table is stored for it at the moment. The body is empty; try again later."
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "LeagueSlug": {
+    "type": "string",
+    "enum": [
+     "kbo",
+     "kleague1",
+     "kleague2",
+     "kbl",
+     "wkbl",
+     "vleague-men",
+     "vleague-women"
+    ],
+    "description": "`kbo` KBO League, `kleague1` K League 1, `kleague2` K League 2, `kbl` KBL (men's basketball), `wkbl` WKBL (women's basketball), `vleague-men` and `vleague-women` V-League."
+   },
+   "Sport": {
+    "type": "string",
+    "enum": [
+     "baseball",
+     "football",
+     "basketball",
+     "volleyball"
+    ],
+    "description": "Decides which per-row fields carry a value: the others are null."
+   },
+   "Attribution": {
+    "type": "object",
+    "description": "How to credit the data.",
+    "required": [
+     "name",
+     "text",
+     "url",
+     "license",
+     "docs"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "example": "GOLMUN TV"
+     },
+     "text": {
+      "type": "string",
+      "description": "Suggested credit line.",
+      "example": "Data: GOLMUN TV"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The standings page to link to. Same as `attribution_url`."
+     },
+     "license": {
+      "type": "string",
+      "description": "The terms of use in one sentence."
+     },
+     "docs": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "LeagueIndex": {
+    "type": "object",
+    "required": [
+     "name",
+     "version",
+     "docs",
+     "license",
+     "leagues"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string",
+      "example": "v1"
+     },
+     "docs": {
+      "type": "string",
+      "format": "uri"
+     },
+     "license": {
+      "type": "string"
+     },
+     "leagues": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LeagueSummary"
+      }
+     }
+    }
+   },
+   "LeagueSummary": {
+    "type": "object",
+    "description": "One league in the index. A league with no stored table has `available: false` and only the fields marked required.",
+    "required": [
+     "league",
+     "name",
+     "name_ko",
+     "sport",
+     "source_url",
+     "url"
+    ],
+    "properties": {
+     "league": {
+      "$ref": "#/components/schemas/LeagueSlug"
+     },
+     "name": {
+      "type": "string",
+      "description": "League name in English.",
+      "example": "KBO League"
+     },
+     "name_ko": {
+      "type": "string",
+      "description": "League name in Korean.",
+      "example": "KBO 리그"
+     },
+     "sport": {
+      "$ref": "#/components/schemas/Sport"
+     },
+     "season": {
+      "type": "string",
+      "nullable": true,
+      "description": "Season label: one year for baseball and football (`2026`), two for basketball and volleyball (`2026-27`).",
+      "example": "2026"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC time the table was last refreshed."
+     },
+     "source_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The league's own official standings page, for checking the figures."
+     },
+     "attribution_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The GOLMUN TV standings page to link to wherever the data is shown."
+     },
+     "attribution_text": {
+      "type": "string",
+      "description": "Suggested credit line.",
+      "example": "Data: GOLMUN TV"
+     },
+     "attribution": {
+      "$ref": "#/components/schemas/Attribution"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Address of this league's full table in the API."
+     },
+     "tables": {
+      "type": "array",
+      "nullable": true,
+      "items": {
+       "$ref": "#/components/schemas/Table"
+      },
+      "description": "Always null in the index. Request the league's own address for the tables."
+     },
+     "available": {
+      "type": "boolean",
+      "description": "Present, and false, only when no table is stored for the league."
+     }
+    }
+   },
+   "LeagueStandings": {
+    "type": "object",
+    "required": [
+     "league",
+     "name",
+     "name_ko",
+     "sport",
+     "season",
+     "updated_at",
+     "source_url",
+     "attribution_url",
+     "attribution_text",
+     "attribution",
+     "url",
+     "tables"
+    ],
+    "properties": {
+     "league": {
+      "$ref": "#/components/schemas/LeagueSlug"
+     },
+     "name": {
+      "type": "string",
+      "description": "League name in English.",
+      "example": "KBO League"
+     },
+     "name_ko": {
+      "type": "string",
+      "description": "League name in Korean.",
+      "example": "KBO 리그"
+     },
+     "sport": {
+      "$ref": "#/components/schemas/Sport"
+     },
+     "season": {
+      "type": "string",
+      "nullable": true,
+      "description": "Season label: one year for baseball and football (`2026`), two for basketball and volleyball (`2026-27`).",
+      "example": "2026"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC time the table was last refreshed."
+     },
+     "source_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The league's own official standings page, for checking the figures."
+     },
+     "attribution_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The GOLMUN TV standings page to link to wherever the data is shown."
+     },
+     "attribution_text": {
+      "type": "string",
+      "description": "Suggested credit line.",
+      "example": "Data: GOLMUN TV"
+     },
+     "attribution": {
+      "$ref": "#/components/schemas/Attribution"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Address of this league's full table in the API."
+     },
+     "tables": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Table"
+      },
+      "description": "One table for most leagues. K League 1 lists Final A and Final B before the regular season once the split is played."
+     }
+    }
+   },
+   "Table": {
+    "type": "object",
+    "required": [
+     "stage",
+     "teams",
+     "rows"
+    ],
+    "properties": {
+     "stage": {
+      "type": "string",
+      "description": "Stage name, for example `Regular season`, `Final A (top six)` or `Final B (bottom six)`.",
+      "example": "Regular season"
+     },
+     "teams": {
+      "type": "integer",
+      "description": "Number of rows."
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Row"
+      }
+     }
+    }
+   },
+   "Row": {
+    "type": "object",
+    "description": "One team. Every field is always present; fields that do not apply to the sport are null.",
+    "required": [
+     "rank",
+     "team",
+     "team_ko",
+     "played",
+     "won",
+     "drawn",
+     "ties",
+     "lost",
+     "goals_for",
+     "goals_against",
+     "goal_difference",
+     "points",
+     "win_pct"
+    ],
+    "properties": {
+     "rank": {
+      "type": "integer",
+      "description": "Position in the table."
+     },
+     "team": {
+      "type": "string",
+      "description": "Team name in English.",
+      "example": "KT Wiz"
+     },
+     "team_ko": {
+      "type": "string",
+      "description": "Current official team name in Korean.",
+      "example": "KT 위즈"
+     },
+     "played": {
+      "type": "integer"
+     },
+     "won": {
+      "type": "integer"
+     },
+     "drawn": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Draws. Football only."
+     },
+     "ties": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Ties. Baseball only."
+     },
+     "lost": {
+      "type": "integer"
+     },
+     "goals_for": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Football only."
+     },
+     "goals_against": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Football only."
+     },
+     "goal_difference": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Football only."
+     },
+     "points": {
+      "type": "integer",
+      "nullable": true,
+      "description": "Football and volleyball only."
+     },
+     "win_pct": {
+      "type": "string",
+      "nullable": true,
+      "pattern": "^[01]\\.[0-9]{3}$",
+      "description": "Winning percentage as a three-decimal string. Baseball and basketball only.",
+      "example": "0.647"
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "required": [
+     "error",
+     "leagues"
+    ],
+    "properties": {
+     "error": {
+      "type": "string",
+      "example": "unknown league"
+     },
+     "leagues": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The valid league slugs."
+     }
+    }
+   }
+  }
+ }
+}
